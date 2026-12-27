@@ -1,0 +1,53 @@
+export type NavIconName =
+  | "home"
+  | "categories"
+  | "cart"
+  | "user"
+  | "mapPin"
+  | "package"
+  | "layoutDashboard"
+  | "store"
+  | "users"
+  | "boxes"
+  | "tags"
+  | "shoppingBag"
+  | "shield";
+
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: NavIconName;
+  exact?: boolean;
+}
+
+export const STOREFRONT_NAV_ITEMS: ReadonlyArray<NavItem> = [
+  { label: "Home", href: "/", icon: "home", exact: true },
+  { label: "Categories", href: "/categories", icon: "categories" },
+];
+
+export const CUSTOMER_ACCOUNT_NAV_ITEMS: ReadonlyArray<NavItem> = [
+  { label: "Overview", href: "/account", icon: "user", exact: true },
+  { label: "Addresses", href: "/account/addresses", icon: "mapPin" },
+  { label: "Orders", href: "/account/orders", icon: "package" },
+  { label: "Cart", href: "/cart", icon: "cart" },
+];
+
+export const STORE_MANAGER_NAV_ITEMS: ReadonlyArray<NavItem> = [
+  {
+    label: "Overview",
+    href: "/manager",
+    icon: "layoutDashboard",
+    exact: true,
+  },
+  { label: "Categories", href: "/categories", icon: "categories" },
+];
+
+export const ADMIN_NAV_ITEMS: ReadonlyArray<NavItem> = [
+  {
+    label: "Overview",
+    href: "/admin",
+    icon: "layoutDashboard",
+    exact: true,
+  },
+  { label: "Categories", href: "/categories", icon: "tags" },
+];
