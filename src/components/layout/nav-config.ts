@@ -41,7 +41,22 @@ export const STORE_MANAGER_NAV_ITEMS: ReadonlyArray<NavItem> = [
     icon: "layoutDashboard",
     exact: true,
   },
-  { label: "Categories", href: "/categories", icon: "categories" },
+  {
+    label: "Store Profile",
+    href: "/manager/store",
+    icon: "store",
+    exact: true,
+  },
+  {
+    label: "Products",
+    href: "/manager/products",
+    icon: "boxes",
+  },
+  {
+    label: "Orders",
+    href: "/manager/orders",
+    icon: "package",
+  },
 ];
 
 export const ADMIN_NAV_ITEMS: ReadonlyArray<NavItem> = [

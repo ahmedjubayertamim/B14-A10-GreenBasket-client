@@ -293,3 +293,74 @@ export type StoreOrderStatus =
   | "out_for_delivery"
   | "delivered"
   | "cancelled";
+
+export type ManagerStatus = "active" | "inactive";
+
+/**
+ * Store manager profile returned by GET /api/store-managers/me.
+ */
+export interface StoreManagerProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: "store_manager";
+  storeId: string | null;
+  status: ManagerStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Store-product management record returned by GET /api/store-products.
+ * Financial and inventory fields are exact decimal strings.
+ */
+export interface StoreProductRecord {
+  _id: string;
+  storeId: string;
+  productId: string;
+  sellingPrice: string;
+  costPrice?: string;
+  stockQuantity: string;
+  lowStockThreshold: string;
+  availability: ProductAvailability;
+  isFeatured: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrderStatusHistoryEntry {
+  status: StoreOrderStatus;
+  changedBy: string;
+  changedByRole: string;
+  reason?: string;
+  changedAt: string;
+}
+
+/**
+ * Store-manager isolated order view returned by GET /api/orders/store
+ * and GET /api/orders/store/:id.
+ */
+export interface StoreOrderView {
+  orderId: string;
+  orderNumber: string;
+  storeOrderId: string;
+  storeId: string;
+  storeName: string;
+  storeSlug: string;
+  status: StoreOrderStatus;
+  currency: string;
+  subtotal: string;
+  paymentStatus: PaymentStatus;
+  inventoryStatus: InventoryStatus;
+  customer: {
+    id: string;
+    name: string;
+    phone?: string;
+  };
+  deliveryAddress: OrderDeliveryAddressSnapshot;
+  items: OrderItemView[];
+  statusHistory: OrderStatusHistoryEntry[];
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}

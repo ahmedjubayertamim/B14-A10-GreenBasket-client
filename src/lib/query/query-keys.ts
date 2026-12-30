@@ -43,7 +43,18 @@ export const queryKeys = {
     myDetail: (orderId: string) => ["orders", "me", orderId] as const,
     storeList: (params?: Record<string, unknown>) =>
       ["orders", "store", params ?? {}] as const,
+    storeDetail: (orderId: string) => ["orders", "store", orderId] as const,
     adminList: (params?: Record<string, unknown>) =>
       ["orders", "admin", params ?? {}] as const,
+  },
+  storeManager: {
+    all: ["storeManager"] as const,
+    me: ["storeManager", "me"] as const,
+  },
+  storeProducts: {
+    all: ["storeProducts"] as const,
+    list: (params?: Record<string, unknown>) =>
+      ["storeProducts", "list", params ?? {}] as const,
+    detail: (id: string) => ["storeProducts", "detail", id] as const,
   },
 } as const;

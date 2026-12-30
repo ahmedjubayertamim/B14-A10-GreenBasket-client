@@ -6,7 +6,12 @@ import { apiClient } from "@/lib/api/client";
 import { API_ENDPOINTS } from "@/lib/api/endpoints";
 import { queryKeys } from "@/lib/query/query-keys";
 import type { ApiSuccessResponse } from "@/types/api";
-import type { OrderStatus, OrderView } from "@/types/domain";
+import type {
+  OrderStatus,
+  OrderView,
+  StoreOrderStatus,
+  StoreOrderView,
+} from "@/types/domain";
 
 export interface CreateOrderInput {
   idempotencyKey: string;
@@ -98,6 +103,77 @@ export function useCancelCustomerOrder() {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+    },
+  });
+}
+
+export type StoreOrdersQuery = {
+  page?: number;
+  limit?: number;
+  status?: StoreOrderStatus;
+  search?: string;
+};
+
+/**
+ * Fetches paginated store-isolated orders for the authenticated store manager
+ * from GET /api/orders/store.
+ */
+export function useStoreOrders(query: StoreOrdersQuery = {}, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.orders.storeList({ ...query }),
+    queryFn: () =>
+      apiClient.get<ApiSuccessResponse<StoreOrderView[]>>(
+        API_ENDPOINTS.orders.storeList,
+        { query: { ...query } }
+      ),
+    enabled,
+  });
+}
+
+/**
+ * Fetches a single store-isolated order from GET /api/orders/store/:id.
+ */
+export function useStoreOrder(orderId: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.orders.storeDetail(orderId),
+    queryFn: () =>
+      apiClient.get<ApiSuccessResponse<StoreOrderView>>(
+        API_ENDPOINTS.orders.storeById(orderId)
+      ),
+    enabled: Boolean(orderId) && enabled,
+  });
+}
+
+/**
+ * Updates the status of a store order via PATCH /api/orders/store/:id/status.
+ */
+export function useUpdateStoreOrderStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      orderId,
+      status,
+      reason,
+    }: {
+      orderId: string;
+      status: StoreOrderStatus;
+      reason?: string;
+    }) =>
+      apiClient.patch<ApiSuccessResponse<StoreOrderView>>(
+        API_ENDPOINTS.orders.storeStatus(orderId),
+        {
+          status,
+          ...(reason !== undefined && reason.trim() !== ""
+            ? { reason: reason.trim() }
+            : {}),
+        }
+      ),
+    onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.orders.storeDetail(variables.orderId),
+      });
     },
   });
 }

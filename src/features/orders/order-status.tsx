@@ -28,6 +28,30 @@ export const ORDER_STATUS_OPTIONS: ReadonlyArray<{
   label: ORDER_STATUS_LABELS[value],
 }));
 
+export const STORE_ORDER_STATUS_OPTIONS: ReadonlyArray<{
+  value: StoreOrderStatus;
+  label: string;
+}> = (Object.keys(STORE_ORDER_STATUS_LABELS) as StoreOrderStatus[]).map(
+  (value) => ({
+    value,
+    label: STORE_ORDER_STATUS_LABELS[value],
+  })
+);
+
+/**
+ * Mirrors ALLOWED_STORE_ORDER_TRANSITIONS in server/src/modules/orders/order.service.ts.
+ */
+export const ALLOWED_STORE_ORDER_TRANSITIONS: Readonly<
+  Record<StoreOrderStatus, ReadonlyArray<StoreOrderStatus>>
+> = {
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["preparing", "cancelled"],
+  preparing: ["out_for_delivery", "cancelled"],
+  out_for_delivery: ["delivered"],
+  delivered: [],
+  cancelled: [],
+};
+
 export type StatusBadgeVariant = NonNullable<BadgeProps["variant"]>;
 
 export function getStatusBadgeVariant(
