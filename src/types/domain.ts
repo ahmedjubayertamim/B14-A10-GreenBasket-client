@@ -35,6 +35,47 @@ export interface StoreAddress {
   country: string;
 }
 
+export interface Store {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  email: string;
+  phone: string;
+  address: StoreAddress;
+  logo?: string;
+  status: StoreStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerSummary {
+  id: string;
+  name: string;
+  email: string;
+  status: "active" | "banned";
+  banReason?: string | null;
+  banExpires?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Product {
+  _id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  description?: string;
+  brand?: string;
+  categoryId: string;
+  unit: ProductUnit;
+  images: ProductImage[];
+  tags: string[];
+  status: "active" | "inactive" | "archived";
+  createdAt: string;
+  updatedAt: string;
+}
+
 /**
  * Customer-facing store record returned by GET /api/stores/public.
  * Excludes internal contact fields (email, phone).

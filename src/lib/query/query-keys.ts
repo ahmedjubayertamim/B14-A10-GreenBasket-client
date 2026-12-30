@@ -35,6 +35,7 @@ export const queryKeys = {
     profile: ["customer", "profile"] as const,
     adminList: (params?: Record<string, unknown>) =>
       ["customer", "admin", params ?? {}] as const,
+    adminDetail: (id: string) => ["customer", "admin", id] as const,
   },
   orders: {
     all: ["orders"] as const,
@@ -46,10 +47,20 @@ export const queryKeys = {
     storeDetail: (orderId: string) => ["orders", "store", orderId] as const,
     adminList: (params?: Record<string, unknown>) =>
       ["orders", "admin", params ?? {}] as const,
+    adminDetail: (orderId: string) => ["orders", "admin", orderId] as const,
   },
   storeManager: {
     all: ["storeManager"] as const,
     me: ["storeManager", "me"] as const,
+    adminList: (params?: Record<string, unknown>) =>
+      ["storeManager", "admin", params ?? {}] as const,
+    adminDetail: (id: string) => ["storeManager", "admin", id] as const,
+  },
+  products: {
+    all: ["products"] as const,
+    adminList: (params?: Record<string, unknown>) =>
+      ["products", "admin", params ?? {}] as const,
+    adminDetail: (id: string) => ["products", "admin", id] as const,
   },
   storeProducts: {
     all: ["storeProducts"] as const,
