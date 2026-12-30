@@ -51,6 +51,14 @@ export function StorefrontFooter() {
               </li>
               <li>
                 <Link
+                  href="/stores"
+                  className="hover:text-primary transition-colors"
+                >
+                  Stores
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/cart"
                   className="hover:text-primary transition-colors"
                 >

@@ -15,6 +15,7 @@ import {
   getRoleLabel,
   normalizeSessionUser,
 } from "@/features/auth";
+import { useCart } from "@/hooks/use-cart";
 import { useSession } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
 import { AccountMenu } from "./account-menu";
@@ -29,8 +30,11 @@ export function StorefrontHeader() {
   const [searchValue, setSearchValue] = useState("");
 
   const user = normalizeSessionUser(session?.user);
-  const cartHref = user?.role === "customer" ? "/cart" : "/login?redirect=%2Fcart";
+  const isCustomer = user?.role === "customer" && !user.banned;
+  const cartHref = isCustomer ? "/cart" : "/login?redirect=%2Fcart";
   const dashboardHref = user ? getDefaultRouteForRole(user.role) : null;
+  const { data: cartData } = useCart(isCustomer);
+  const cartCount = cartData?.data?.itemCount ?? 0;
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -118,13 +122,22 @@ export function StorefrontHeader() {
         <div className="flex items-center gap-2">
           <Link
             href={cartHref}
-            aria-label="Shopping cart"
+            aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
-              "h-9 w-9"
+              "relative h-9 w-9"
             )}
           >
             <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+            {cartCount > 0 ? (
+              <Badge
+                variant="default"
+                className="absolute -right-1 -top-1 h-4 min-w-4 justify-center px-1 text-[10px] leading-none"
+                aria-hidden="true"
+              >
+                {cartCount > 99 ? "99+" : cartCount}
+              </Badge>
+            ) : null}
           </Link>
 
           <div className="hidden md:block">

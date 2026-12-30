@@ -15,16 +15,24 @@ export const queryKeys = {
     list: (params?: Record<string, unknown>) =>
       ["stores", "list", params ?? {}] as const,
     detail: (storeId: string) => ["stores", "detail", storeId] as const,
+    publicList: (params?: Record<string, unknown>) =>
+      ["stores", "public", "list", params ?? {}] as const,
+    publicDetail: (storeId: string) =>
+      ["stores", "public", "detail", storeId] as const,
     catalogue: (storeId: string, params?: Record<string, unknown>) =>
       ["stores", storeId, "products", params ?? {}] as const,
+    catalogueDetail: (storeId: string, productId: string) =>
+      ["stores", storeId, "products", "detail", productId] as const,
   },
   cart: {
     all: ["cart"] as const,
     current: ["cart", "current"] as const,
+    validation: ["cart", "validation"] as const,
   },
   customer: {
     all: ["customer"] as const,
     me: ["customer", "me"] as const,
+    profile: ["customer", "profile"] as const,
     adminList: (params?: Record<string, unknown>) =>
       ["customer", "admin", params ?? {}] as const,
   },

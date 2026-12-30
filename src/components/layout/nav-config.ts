@@ -23,10 +23,12 @@ export interface NavItem {
 export const STOREFRONT_NAV_ITEMS: ReadonlyArray<NavItem> = [
   { label: "Home", href: "/", icon: "home", exact: true },
   { label: "Categories", href: "/categories", icon: "categories" },
+  { label: "Stores", href: "/stores", icon: "store" },
 ];
 
 export const CUSTOMER_ACCOUNT_NAV_ITEMS: ReadonlyArray<NavItem> = [
-  { label: "Overview", href: "/account", icon: "user", exact: true },
+  { label: "Overview", href: "/account", icon: "layoutDashboard", exact: true },
+  { label: "Profile", href: "/account/profile", icon: "user", exact: true },
   { label: "Addresses", href: "/account/addresses", icon: "mapPin" },
   { label: "Orders", href: "/account/orders", icon: "package" },
   { label: "Cart", href: "/cart", icon: "cart" },

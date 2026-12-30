@@ -71,6 +71,12 @@ export default function HomePage() {
                 <span>Browse categories</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
+              <Link
+                href="/stores"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                <span>Browse stores</span>
+              </Link>
               {user ? (
                 <Link
                   href={getDefaultRouteForRole(user.role)}

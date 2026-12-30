@@ -25,6 +25,8 @@ export const API_ENDPOINTS = {
   stores: {
     list: "/api/stores",
     byId: (id: string) => `/api/stores/${id}`,
+    publicList: "/api/stores/public",
+    publicById: (id: string) => `/api/stores/public/${id}`,
     publicProducts: (storeId: string) => `/api/stores/${storeId}/products`,
     publicProductById: (storeId: string, productId: string) =>
       `/api/stores/${storeId}/products/${productId}`,
