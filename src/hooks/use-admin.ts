@@ -25,6 +25,90 @@ import type {
   StoreStatus,
 } from "@/types/domain";
 
+// ── Admin Overview ─────────────────────────────────────────────────────────
+
+export interface AdminOverviewData {
+  rangeDays: number;
+  counts: {
+    totalCustomers: number;
+    totalManagers: number;
+    totalStores: number;
+    totalProducts: number;
+    totalCategories: number;
+    totalOrders: number;
+    pendingOrders: number;
+    deliveredOrders: number;
+  };
+  revenue: {
+    totalVerifiedRevenue: string;
+    currency: string;
+    paidTransactionsCount: number;
+  };
+  revenueChart: Array<{
+    date: string;
+    revenue: string;
+    transactions: number;
+  }>;
+  orderStatsChart: Array<{
+    date: string;
+    orders: number;
+    delivered: number;
+    cancelled: number;
+  }>;
+  orderStatusBreakdown: Record<string, number>;
+  recentOrders: Array<{
+    id: string;
+    orderNumber: string;
+    customerName: string;
+    storeCount: number;
+    totalAmount: string;
+    currency: string;
+    status: OrderStatus;
+    paymentStatus: string;
+    createdAt: string;
+  }>;
+  recentTransactions: Array<{
+    id: string;
+    transactionId: string;
+    orderId: string;
+    orderNumber: string;
+    amount: string;
+    currency: string;
+    paymentMethod: string;
+    status: string;
+    paidAt: string | null;
+    createdAt: string;
+  }>;
+  recentUsers: Array<{
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    banned: boolean;
+    createdAt: string;
+  }>;
+  storePerformance: Array<{
+    storeId: string;
+    storeName: string;
+    orderCount: number;
+    deliveredCount: number;
+    grossSales: string;
+    currency: string;
+  }>;
+}
+
+export function useAdminOverview(days: 7 | 30 | 90 = 30, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.admin.overview(days),
+    queryFn: () =>
+      apiClient.get<ApiSuccessResponse<AdminOverviewData>>(
+        API_ENDPOINTS.admin.overview,
+        { query: { days } }
+      ),
+    enabled,
+  });
+}
+
 // ── Stores ─────────────────────────────────────────────────────────────────
 
 export interface AdminStoresQuery {

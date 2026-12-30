@@ -25,15 +25,21 @@ import {
   canAccessRoute,
   getAuthErrorMessage,
   getDefaultRouteForRole,
+  getOAuthErrorMessage,
   getSafeRedirectPath,
   normalizeSessionUser,
 } from "../role.utils";
+import { GoogleAuthButton } from "./google-auth-button";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const oauthError = getOAuthErrorMessage(searchParams.get("error"));
+  const redirectParam = searchParams.get("redirect");
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+
+  const displayedError = formError ?? oauthError;
 
   const {
     register,
@@ -109,13 +115,13 @@ export function LoginForm() {
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="space-y-4">
-          {formError && (
+          {displayedError && (
             <div
               role="alert"
               className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{formError}</span>
+              <span>{displayedError}</span>
             </div>
           )}
 
@@ -138,7 +144,15 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="login-password">Password</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="login-password">Password</Label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <Input
                 id="login-password"
@@ -178,6 +192,23 @@ export function LoginForm() {
             )}
             <span>{isSubmitting ? "Signing in..." : "Sign in"}</span>
           </Button>
+
+          <div className="relative w-full">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">
+                Or continue with
+              </span>
+            </div>
+          </div>
+
+          <GoogleAuthButton
+            redirectPath={redirectParam}
+            disabled={isSubmitting}
+            onError={setFormError}
+          />
 
           <p className="text-center text-sm text-muted-foreground">
             New to GreenBasket?{" "}

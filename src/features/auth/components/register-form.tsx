@@ -26,6 +26,7 @@ import {
   getDefaultRouteForRole,
   normalizeSessionUser,
 } from "../role.utils";
+import { GoogleAuthButton } from "./google-auth-button";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -201,6 +202,23 @@ export function RegisterForm() {
               {isSubmitting ? "Creating account..." : "Create account"}
             </span>
           </Button>
+
+          <div className="relative w-full">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">
+                Or continue with
+              </span>
+            </div>
+          </div>
+
+          <GoogleAuthButton
+            label="Continue with Google"
+            disabled={isSubmitting}
+            onError={setFormError}
+          />
 
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}

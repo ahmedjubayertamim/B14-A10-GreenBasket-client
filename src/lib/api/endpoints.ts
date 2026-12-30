@@ -13,6 +13,9 @@ export const API_ENDPOINTS = {
     admin: "/api/protected/admin",
     storeManager: "/api/protected/store-manager",
   },
+  admin: {
+    overview: "/api/admin/overview",
+  },
   categories: {
     publicList: "/api/categories",
     publicById: (id: string) => `/api/categories/${id}`,

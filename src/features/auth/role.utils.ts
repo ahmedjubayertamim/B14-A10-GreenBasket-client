@@ -111,6 +111,35 @@ export function canAccessRoute(role: UserRole, path: string): boolean {
 }
 
 /**
+ * Maps Better Auth OAuth callback error codes (`?error=...`) to safe,
+ * user-facing messages.
+ */
+export function getOAuthErrorMessage(errorCode: string | null | undefined): string | null {
+  if (!errorCode || typeof errorCode !== "string") {
+    return null;
+  }
+
+  switch (errorCode.trim().toLowerCase()) {
+    case "access_denied":
+      return "Google sign-in was cancelled. Please try again when you are ready.";
+    case "account_not_linked":
+      return "An account with this email already exists. Please sign in with your email and password first.";
+    case "unable_to_create_user":
+      return "Unable to create your account with Google. Please try again or register with email.";
+    case "state_mismatch":
+    case "please_restart_the_process":
+    case "oauth_code_verification_failed":
+      return "Your sign-in session expired. Please try continuing with Google again.";
+    case "account_suspended":
+      return "Your account is currently suspended. Please contact support.";
+    case "oauth_failed":
+      return "Unable to complete Google sign-in. Please try again.";
+    default:
+      return "Google sign-in could not be completed. Please try again or use your email and password.";
+  }
+}
+
+/**
  * Extracts a safe, user-facing error message from a Better Auth client error.
  */
 export function getAuthErrorMessage(

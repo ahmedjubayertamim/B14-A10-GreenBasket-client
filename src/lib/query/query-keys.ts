@@ -3,6 +3,10 @@
  */
 export const queryKeys = {
   health: ["health"] as const,
+  admin: {
+    all: ["admin"] as const,
+    overview: (days: number) => ["admin", "overview", days] as const,
+  },
   categories: {
     all: ["categories"] as const,
     publicList: (params?: Record<string, unknown>) =>
