@@ -6,11 +6,13 @@ import {
   AlertTriangle,
   ArrowRight,
   Calendar,
+  CheckCircle2,
   Package,
   PackageSearch,
   Search,
   User,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { PageHeader } from "@/components/common/page-header";
 import { Pagination } from "@/components/common/pagination";
@@ -26,7 +28,7 @@ import {
   STORE_ORDER_STATUS_OPTIONS,
   StoreOrderStatusBadge,
 } from "@/features/orders/order-status";
-import { useStoreOrders } from "@/hooks/use-orders";
+import { useStoreOrders, useUpdateStoreOrderStatus } from "@/hooks/use-orders";
 import { useStoreManagerProfile } from "@/hooks/use-store-manager";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { StoreOrderStatus } from "@/types/domain";
@@ -48,6 +50,20 @@ export function ManagerOrdersView() {
   } = useStoreManagerProfile(true);
 
   const storeId = managerRes?.data?.storeId ?? "";
+  const updateOrderStatus = useUpdateStoreOrderStatus();
+
+  const handleConfirmOrder = (orderId: string, orderNumber: string) => {
+    updateOrderStatus.mutate(
+      { orderId, status: "confirmed" },
+      {
+        onSuccess: () => toast.success(`Order ${orderNumber} confirmed.`),
+        onError: (err) =>
+          toast.error(
+            err instanceof Error ? err.message : "Failed to confirm order."
+          ),
+      }
+    );
+  };
 
   const {
     data: ordersRes,
@@ -137,11 +153,11 @@ export function ManagerOrdersView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Store Orders"
-        description="Isolated view of customer orders assigned to your store."
+        title="My Branch Orders"
+        description="Orders received for your assigned branch only. You cannot view other branches or platform-wide totals."
         badge={
           <Badge variant="outline">
-            {totalCount} {totalCount === 1 ? "order" : "orders"}
+            {totalCount} {totalCount === 1 ? "branch order" : "branch orders"}
           </Badge>
         }
       />
@@ -298,13 +314,27 @@ export function ManagerOrdersView() {
                   </span>{" "}
                   — {order.deliveryAddress.city}, {order.deliveryAddress.country}
                 </p>
-                <Link
-                  href={`/manager/orders/${encodeURIComponent(order.orderId)}`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  View &amp; update
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  {order.status === "pending" ? (
+                    <Button
+                      size="sm"
+                      disabled={updateOrderStatus.isPending}
+                      onClick={() =>
+                        handleConfirmOrder(order.orderId, order.orderNumber)
+                      }
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Confirm Order
+                    </Button>
+                  ) : null}
+                  <Link
+                    href={`/manager/orders/${encodeURIComponent(order.orderId)}`}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    View &amp; update
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </CardContent>
             </Card>
           ))}

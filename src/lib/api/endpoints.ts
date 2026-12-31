@@ -54,6 +54,7 @@ export const API_ENDPOINTS = {
   },
   storeProducts: {
     list: "/api/store-products",
+    assignAll: "/api/store-products/assign-all",
     byId: (id: string) => `/api/store-products/${id}`,
     pricing: (id: string) => `/api/store-products/${id}/pricing`,
     inventory: (id: string) => `/api/store-products/${id}/inventory`,

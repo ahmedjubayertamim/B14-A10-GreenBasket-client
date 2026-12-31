@@ -689,6 +689,46 @@ export function useAdminStoreProductsForStore(
   });
 }
 
+export interface AssignProductToAllStoresPayload {
+  productId: string;
+  sellingPrice: string;
+  costPrice?: string;
+  stockQuantity: string;
+  lowStockThreshold?: string;
+  availability?: ProductAvailability;
+  isFeatured?: boolean;
+}
+
+export interface AssignProductToAllStoresResult {
+  totalActiveStores: number;
+  assignedCount: number;
+  skippedCount: number;
+  failedCount: number;
+}
+
+export function useAssignProductToAllStores() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: AssignProductToAllStoresPayload) =>
+      apiClient.post<ApiSuccessResponse<AssignProductToAllStoresResult>>(
+        API_ENDPOINTS.storeProducts.assignAll,
+        payload
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.storeProducts.all,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.products.all,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.stores.all,
+      });
+    },
+  });
+}
+
 export function useAssignProductToStore() {
   const queryClient = useQueryClient();
 

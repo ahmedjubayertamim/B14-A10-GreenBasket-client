@@ -47,6 +47,7 @@ import {
   useAdminStores,
   useAdminUpdateStoreProduct,
   useArchiveProduct,
+  useAssignProductToAllStores,
   useAssignProductToStore,
   useDeleteProduct,
   useUpdateProduct,
@@ -91,6 +92,7 @@ export function AdminProductDetailView({
   const archiveProduct = useArchiveProduct();
   const deleteProduct = useDeleteProduct();
   const assignStoreProduct = useAssignProductToStore();
+  const assignAllStores = useAssignProductToAllStores();
   const updateStoreProduct = useAdminUpdateStoreProduct();
   const deleteStoreProduct = useAdminDeleteStoreProduct();
 
@@ -140,7 +142,10 @@ export function AdminProductDetailView({
       unitPrice: product.unitPrice ?? "",
       status: product.status,
     });
-  }, [product, editForm]);
+    if (product.unitPrice && !assignForm.getValues("sellingPrice")) {
+      assignForm.setValue("sellingPrice", product.unitPrice);
+    }
+  }, [product, editForm, assignForm]);
 
   const productImages: UploadedImageResult[] =
     draftImages ??
@@ -267,6 +272,54 @@ export function AdminProductDetailView({
             err instanceof Error
               ? err.message
               : "Failed to assign product to store."
+          ),
+      }
+    );
+  };
+
+  const handleAssignAllBranches = async () => {
+    if (!product) return;
+    const valid = await assignForm.trigger([
+      "sellingPrice",
+      "stockQuantity",
+      "lowStockThreshold",
+      "availability",
+    ]);
+    if (!valid) {
+      toast.error("Enter selling price and stock quantity first.");
+      return;
+    }
+
+    const values = assignForm.getValues();
+    if (
+      !window.confirm(
+        `Add "${product.name}" to ALL active branches (${activeStores.length}) at ${formatCurrency(values.sellingPrice)} with stock ${values.stockQuantity}? Already-assigned branches will be skipped.`
+      )
+    ) {
+      return;
+    }
+
+    assignAllStores.mutate(
+      {
+        productId: product._id,
+        sellingPrice: values.sellingPrice,
+        ...(values.costPrice ? { costPrice: values.costPrice } : {}),
+        stockQuantity: values.stockQuantity,
+        ...(values.lowStockThreshold
+          ? { lowStockThreshold: values.lowStockThreshold }
+          : {}),
+        availability: values.availability,
+        isFeatured: values.isFeatured,
+      },
+      {
+        onSuccess: (res) => {
+          toast.success(res.message);
+        },
+        onError: (err) =>
+          toast.error(
+            err instanceof Error
+              ? err.message
+              : "Failed to assign product to all branches."
           ),
       }
     );
@@ -647,14 +700,31 @@ export function AdminProductDetailView({
                 <Label htmlFor="assign-featured">Featured in store</Label>
               </div>
 
-              <div className="sm:col-span-2 lg:col-span-3">
+              <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-3">
                 <Button
                   type="submit"
-                  disabled={assignStoreProduct.isPending}
+                  disabled={
+                    assignStoreProduct.isPending || assignAllStores.isPending
+                  }
                 >
                   {assignStoreProduct.isPending
                     ? "Assigning..."
-                    : "Assign to store"}
+                    : "Assign to selected store"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={
+                    assignAllStores.isPending ||
+                    assignStoreProduct.isPending ||
+                    activeStores.length === 0
+                  }
+                  onClick={() => void handleAssignAllBranches()}
+                >
+                  <Store className="h-4 w-4" aria-hidden="true" />
+                  {assignAllStores.isPending
+                    ? "Adding to all branches..."
+                    : `Add to All Branches (${activeStores.length})`}
                 </Button>
               </div>
             </form>

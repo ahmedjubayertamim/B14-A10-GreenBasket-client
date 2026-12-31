@@ -27,8 +27,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StoreOrderStatusBadge } from "@/features/orders/order-status";
 import { formatStoreAddress } from "@/features/stores/components/store-address";
 import { StoreLogo } from "@/features/stores/components/store-logo";
+import { toast } from "sonner";
 import { useManagerStoreProducts } from "@/hooks/use-manager-products";
-import { useStoreOrders } from "@/hooks/use-orders";
+import { useStoreOrders, useUpdateStoreOrderStatus } from "@/hooks/use-orders";
 import { useStoreManagerProfile } from "@/hooks/use-store-manager";
 import { usePublicStore } from "@/hooks/use-stores";
 import { formatCurrency, formatDate, sumDecimalStrings } from "@/lib/format";
@@ -98,6 +99,21 @@ export function ManagerDashboardView() {
     refetch: refetchOrders,
   } = useStoreOrders({ page: 1, limit: STATS_ORDER_LIMIT }, Boolean(storeId));
 
+  const updateOrderStatus = useUpdateStoreOrderStatus();
+
+  const handleConfirmOrder = (orderId: string, orderNumber: string) => {
+    updateOrderStatus.mutate(
+      { orderId, status: "confirmed" },
+      {
+        onSuccess: () => toast.success(`Order ${orderNumber} confirmed.`),
+        onError: (err) =>
+          toast.error(
+            err instanceof Error ? err.message : "Failed to confirm order."
+          ),
+      }
+    );
+  };
+
   if (isManagerPending) {
     return <ManagerDashboardSkeleton />;
   }
@@ -150,6 +166,9 @@ export function ManagerDashboardView() {
   const totalOrders = ordersRes?.pagination?.total ?? 0;
   const currency = orders[0]?.currency ?? "BDT";
 
+  const pendingOrders = orders.filter(
+    (order) => order.status === "pending"
+  ).length;
   const activeOrders = orders.filter((order) =>
     ACTIVE_ORDER_STATUSES.has(order.status)
   ).length;
@@ -251,7 +270,7 @@ export function ManagerDashboardView() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Orders
+              My Branch Orders
             </CardTitle>
             <Package className="h-4 w-4 text-primary" aria-hidden="true" />
           </CardHeader>
@@ -272,7 +291,7 @@ export function ManagerDashboardView() {
               </p>
             )}
             <p className="mt-1 text-xs text-muted-foreground">
-              {cancelledOrders} cancelled in loaded orders
+              {pendingOrders} pending • {cancelledOrders} cancelled (this branch only)
             </p>
           </CardContent>
         </Card>
@@ -380,10 +399,22 @@ export function ManagerDashboardView() {
                         {formatDate(order.createdAt)}
                       </p>
                     </div>
-                    <div className="flex items-center justify-between gap-3 sm:justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                       <span className="font-semibold tabular-nums text-foreground">
                         {formatCurrency(order.subtotal, order.currency)}
                       </span>
+                      {order.status === "pending" ? (
+                        <Button
+                          size="sm"
+                          disabled={updateOrderStatus.isPending}
+                          onClick={() =>
+                            handleConfirmOrder(order.orderId, order.orderNumber)
+                          }
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Confirm
+                        </Button>
+                      ) : null}
                       <Link
                         href={`/manager/orders/${encodeURIComponent(order.orderId)}`}
                         className={buttonVariants({
