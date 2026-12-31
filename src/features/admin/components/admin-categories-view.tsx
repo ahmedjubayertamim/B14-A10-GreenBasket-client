@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ImageUpload } from "@/components/common/image-upload";
 import { PageHeader } from "@/components/common/page-header";
 import { Pagination } from "@/components/common/pagination";
 import { StatusCard } from "@/components/common/status-card";
@@ -71,13 +73,22 @@ export function AdminCategoriesView() {
       name: "",
       slug: "",
       description: "",
+      imageUrl: "",
+      bannerUrl: "",
       status: "active",
     },
   });
 
   const openCreate = () => {
     setEditing(null);
-    form.reset({ name: "", slug: "", description: "", status: "active" });
+    form.reset({
+      name: "",
+      slug: "",
+      description: "",
+      imageUrl: "",
+      bannerUrl: "",
+      status: "active",
+    });
     setShowForm(true);
   };
 
@@ -87,6 +98,8 @@ export function AdminCategoriesView() {
       name: category.name,
       slug: category.slug,
       description: category.description ?? "",
+      imageUrl: category.imageUrl ?? "",
+      bannerUrl: category.bannerUrl ?? "",
       status: category.status,
     });
     setShowForm(true);
@@ -102,6 +115,8 @@ export function AdminCategoriesView() {
       name: values.name,
       slug: values.slug,
       ...(values.description ? { description: values.description } : {}),
+      ...(values.imageUrl ? { imageUrl: values.imageUrl } : {}),
+      ...(values.bannerUrl ? { bannerUrl: values.bannerUrl } : {}),
       status: values.status,
     };
 
@@ -296,6 +311,32 @@ export function AdminCategoriesView() {
                 )}
               </div>
 
+              <div className="sm:col-span-1">
+                <ImageUpload
+                  label="Category Image (optional)"
+                  description="Square thumbnail shown in category cards."
+                  scope="category"
+                  aspect="square"
+                  value={form.watch("imageUrl") || ""}
+                  onChange={(url) =>
+                    form.setValue("imageUrl", url, { shouldDirty: true })
+                  }
+                />
+              </div>
+
+              <div className="sm:col-span-1">
+                <ImageUpload
+                  label="Category Banner (optional)"
+                  description="Wide banner shown on category headers."
+                  scope="category"
+                  aspect="banner"
+                  value={form.watch("bannerUrl") || ""}
+                  onChange={(url) =>
+                    form.setValue("bannerUrl", url, { shouldDirty: true })
+                  }
+                />
+              </div>
+
               <div className="flex flex-wrap gap-2 sm:col-span-2">
                 <Button
                   type="submit"
@@ -416,29 +457,47 @@ export function AdminCategoriesView() {
           {categories.map((category) => (
             <Card key={category._id}>
               <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-foreground">
-                      {category.name}
-                    </p>
-                    <Badge
-                      variant={
-                        category.status === "active" ? "soft" : "secondary"
-                      }
-                      className="capitalize"
-                    >
-                      {category.status}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    <span className="font-mono">{category.slug}</span> • Created{" "}
-                    {formatDate(category.createdAt)}
-                  </p>
-                  {category.description && (
-                    <p className="text-xs text-muted-foreground">
-                      {category.description}
-                    </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  {category.imageUrl ? (
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                      <Image
+                        src={category.imageUrl}
+                        alt={category.name}
+                        fill
+                        unoptimized
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground">
+                      <FolderTree className="h-5 w-5" aria-hidden="true" />
+                    </div>
                   )}
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold text-foreground">
+                        {category.name}
+                      </p>
+                      <Badge
+                        variant={
+                          category.status === "active" ? "soft" : "secondary"
+                        }
+                        className="capitalize"
+                      >
+                        {category.status}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      <span className="font-mono">{category.slug}</span> • Created{" "}
+                      {formatDate(category.createdAt)}
+                    </p>
+                    {category.description && (
+                      <p className="text-xs text-muted-foreground">
+                        {category.description}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

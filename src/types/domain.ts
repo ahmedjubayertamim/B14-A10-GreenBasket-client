@@ -23,6 +23,8 @@ export interface Category {
   name: string;
   slug: string;
   description?: string;
+  imageUrl?: string;
+  bannerUrl?: string;
   status: CategoryStatus;
   createdAt: string;
   updatedAt: string;
@@ -47,6 +49,7 @@ export interface Store {
   phone: string;
   address: StoreAddress;
   logo?: string;
+  coverImageUrl?: string;
   status: StoreStatus;
   createdAt: string;
   updatedAt: string;
@@ -90,9 +93,22 @@ export interface PublicStore {
   description?: string;
   address: StoreAddress;
   logo?: string;
+  coverImageUrl?: string;
   status: "active";
   createdAt: string;
   updatedAt: string;
+}
+
+export type UploadScope = "product" | "category" | "store" | "profile" | "banner";
+
+export interface UploadedImageResult {
+  id: string;
+  url: string;
+  displayUrl: string;
+  width?: number;
+  height?: number;
+  size: number;
+  mimeType: "image/jpeg" | "image/png" | "image/webp";
 }
 
 export type ProductUnit =

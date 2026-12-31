@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ImageUpload } from "@/components/common/image-upload";
 import { PageHeader } from "@/components/common/page-header";
 import { Pagination } from "@/components/common/pagination";
 import { StatusCard } from "@/components/common/status-card";
@@ -41,7 +43,12 @@ import {
   useAdminProducts,
   useCreateProduct,
 } from "@/hooks/use-admin";
-import type { Product, ProductUnit } from "@/types/domain";
+import type {
+  Product,
+  ProductImage,
+  ProductUnit,
+  UploadedImageResult,
+} from "@/types/domain";
 
 const PAGE_SIZE = 10;
 
@@ -67,6 +74,9 @@ export function AdminProductsView() {
   const [brandInput, setBrandInput] = useState("");
   const [appliedBrand, setAppliedBrand] = useState("");
   const [showCreate, setShowCreate] = useState(false);
+  const [uploadedImages, setUploadedImages] = useState<UploadedImageResult[]>(
+    []
+  );
 
   const productsQuery = useAdminProducts({
     page,
@@ -130,6 +140,13 @@ export function AdminProductsView() {
   };
 
   const onSubmitCreate = (values: ProductFormValues) => {
+    const images: ProductImage[] = uploadedImages.map((img) => ({
+      url: img.displayUrl || img.url,
+      publicId: img.id,
+      ...(img.width ? { width: img.width } : {}),
+      ...(img.height ? { height: img.height } : {}),
+    }));
+
     createProduct.mutate(
       {
         name: values.name,
@@ -139,12 +156,14 @@ export function AdminProductsView() {
         ...(values.description ? { description: values.description } : {}),
         categoryId: values.categoryId,
         unit: values.unit,
+        ...(images.length > 0 ? { images } : {}),
         status: values.status,
       },
       {
         onSuccess: (res) => {
           toast.success(`Product "${res.data.name}" created.`);
           form.reset();
+          setUploadedImages([]);
           setShowCreate(false);
         },
         onError: (err) => {
@@ -312,6 +331,18 @@ export function AdminProductsView() {
                     {form.formState.errors.description.message}
                   </p>
                 )}
+              </div>
+
+              <div className="sm:col-span-2">
+                <ImageUpload
+                  label="Product Images (optional)"
+                  description="First image is used as the main product image. Upload up to 10 images."
+                  scope="product"
+                  multiple
+                  maxFiles={10}
+                  values={uploadedImages}
+                  onChangeMultiple={setUploadedImages}
+                />
               </div>
 
               <div className="flex flex-wrap gap-2 sm:col-span-2">
@@ -488,30 +519,48 @@ export function AdminProductsView() {
           {products.map((product) => (
             <Card key={product._id}>
               <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/admin/products/${encodeURIComponent(product._id)}`}
-                      className="truncate font-semibold text-foreground hover:text-primary hover:underline"
-                    >
-                      {product.name}
-                    </Link>
-                    <Badge
-                      variant={productStatusBadge(product.status)}
-                      className="capitalize"
-                    >
-                      {product.status}
-                    </Badge>
+                <div className="flex min-w-0 items-center gap-3">
+                  {product.images?.[0]?.url ? (
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                      <Image
+                        src={product.images[0].url}
+                        alt={product.images[0].alt || product.name}
+                        fill
+                        unoptimized
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground">
+                      <Boxes className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/admin/products/${encodeURIComponent(product._id)}`}
+                        className="truncate font-semibold text-foreground hover:text-primary hover:underline"
+                      >
+                        {product.name}
+                      </Link>
+                      <Badge
+                        variant={productStatusBadge(product.status)}
+                        className="capitalize"
+                      >
+                        {product.status}
+                      </Badge>
+                    </div>
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span className="font-mono">SKU: {product.sku}</span>
+                      <span>
+                        {categoryNameMap.get(product.categoryId) ??
+                          product.categoryId}
+                      </span>
+                      <span className="capitalize">Unit: {product.unit}</span>
+                      {product.brand && <span>Brand: {product.brand}</span>}
+                    </p>
                   </div>
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span className="font-mono">SKU: {product.sku}</span>
-                    <span>
-                      {categoryNameMap.get(product.categoryId) ??
-                        product.categoryId}
-                    </span>
-                    <span className="capitalize">Unit: {product.unit}</span>
-                    {product.brand && <span>Brand: {product.brand}</span>}
-                  </p>
                 </div>
 
                 <Link

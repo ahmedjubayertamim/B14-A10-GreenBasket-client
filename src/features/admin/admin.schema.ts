@@ -52,6 +52,7 @@ export const storeFormSchema = z.object({
   postalCode: z.string().trim().optional(),
   country: z.string().trim().min(1, "Country is required"),
   logo: optionalHttpUrl,
+  coverImageUrl: optionalHttpUrl,
 });
 
 export type StoreFormValues = z.infer<typeof storeFormSchema>;
@@ -149,6 +150,8 @@ export const categoryFormSchema = z.object({
     .trim()
     .max(500, "Description must be at most 500 characters")
     .optional(),
+  imageUrl: optionalHttpUrl,
+  bannerUrl: optionalHttpUrl,
   status: z.enum(["active", "inactive"]),
 });
 

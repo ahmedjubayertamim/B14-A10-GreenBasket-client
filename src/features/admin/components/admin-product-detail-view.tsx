@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ImageUpload } from "@/components/common/image-upload";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusCard } from "@/components/common/status-card";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +52,12 @@ import {
   useUpdateProduct,
 } from "@/hooks/use-admin";
 import { formatCurrency, formatDateTime } from "@/lib/format";
-import type { ProductAvailability, StoreProductRecord } from "@/types/domain";
+import type {
+  ProductAvailability,
+  ProductImage,
+  StoreProductRecord,
+  UploadedImageResult,
+} from "@/types/domain";
 
 interface AdminProductDetailViewProps {
   productId: string;
@@ -62,6 +68,9 @@ export function AdminProductDetailView({
 }: AdminProductDetailViewProps) {
   const router = useRouter();
   const [inspectStoreId, setInspectStoreId] = useState("");
+  const [draftImages, setDraftImages] = useState<UploadedImageResult[] | null>(
+    null
+  );
 
   const productQuery = useAdminProduct(productId, true);
   const categoriesQuery = useAdminCategories({ page: 1, limit: 100 });
@@ -131,8 +140,27 @@ export function AdminProductDetailView({
     });
   }, [product, editForm]);
 
+  const productImages: UploadedImageResult[] =
+    draftImages ??
+    (product?.images ?? []).map((img) => ({
+      id: img.publicId,
+      url: img.url,
+      displayUrl: img.url,
+      ...(img.width ? { width: img.width } : {}),
+      ...(img.height ? { height: img.height } : {}),
+      size: 0,
+      mimeType: "image/jpeg" as const,
+    }));
+
   const onSubmitEdit = (values: ProductFormValues) => {
     if (!product) return;
+    const images: ProductImage[] = productImages.map((img) => ({
+      url: img.displayUrl || img.url,
+      publicId: img.id,
+      ...(img.width ? { width: img.width } : {}),
+      ...(img.height ? { height: img.height } : {}),
+    }));
+
     updateProduct.mutate(
       {
         id: product._id,
@@ -144,11 +172,15 @@ export function AdminProductDetailView({
           ...(values.description ? { description: values.description } : {}),
           categoryId: values.categoryId,
           unit: values.unit,
+          images,
           status: values.status,
         },
       },
       {
-        onSuccess: () => toast.success("Product updated."),
+        onSuccess: () => {
+          setDraftImages(null);
+          toast.success("Product updated.");
+        },
         onError: (err) =>
           toast.error(
             err instanceof Error ? err.message : "Failed to update product."
@@ -460,6 +492,18 @@ export function AdminProductDetailView({
                 id="edit-prod-desc"
                 rows={3}
                 {...editForm.register("description")}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <ImageUpload
+                label="Product Images"
+                description="First image is the main product image. Upload up to 10 images."
+                scope="product"
+                multiple
+                maxFiles={10}
+                values={productImages}
+                onChangeMultiple={setDraftImages}
               />
             </div>
 

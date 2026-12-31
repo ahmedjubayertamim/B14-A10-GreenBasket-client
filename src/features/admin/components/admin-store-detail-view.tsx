@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangle, ArrowLeft, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ImageUpload } from "@/components/common/image-upload";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusCard } from "@/components/common/status-card";
 import { Badge } from "@/components/ui/badge";
@@ -79,6 +80,7 @@ export function AdminStoreDetailView({ storeId }: AdminStoreDetailViewProps) {
       postalCode: store.address.postalCode ?? "",
       country: store.address.country,
       logo: store.logo ?? "",
+      coverImageUrl: store.coverImageUrl ?? "",
       status: store.status,
     });
   }, [store, form]);
@@ -102,6 +104,9 @@ export function AdminStoreDetailView({ storeId }: AdminStoreDetailViewProps) {
             country: values.country,
           },
           ...(values.logo ? { logo: values.logo } : {}),
+          ...(values.coverImageUrl
+            ? { coverImageUrl: values.coverImageUrl }
+            : {}),
           status: values.status,
         },
       },
@@ -284,14 +289,30 @@ export function AdminStoreDetailView({ storeId }: AdminStoreDetailViewProps) {
               </Select>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-store-logo">Logo URL (optional)</Label>
-              <Input id="edit-store-logo" {...form.register("logo")} />
-              {form.formState.errors.logo && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.logo.message}
-                </p>
-              )}
+            <div className="sm:col-span-1">
+              <ImageUpload
+                label="Store Logo (optional)"
+                description="Square logo shown on store cards and headers."
+                scope="store"
+                aspect="square"
+                value={form.watch("logo") || ""}
+                onChange={(url) =>
+                  form.setValue("logo", url, { shouldDirty: true })
+                }
+              />
+            </div>
+
+            <div className="sm:col-span-1">
+              <ImageUpload
+                label="Store Cover Image (optional)"
+                description="Wide cover banner for the store page."
+                scope="store"
+                aspect="banner"
+                value={form.watch("coverImageUrl") || ""}
+                onChange={(url) =>
+                  form.setValue("coverImageUrl", url, { shouldDirty: true })
+                }
+              />
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">

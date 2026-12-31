@@ -16,6 +16,9 @@ export const API_ENDPOINTS = {
   admin: {
     overview: "/api/admin/overview",
   },
+  uploads: {
+    image: "/api/uploads/image",
+  },
   categories: {
     publicList: "/api/categories",
     publicById: (id: string) => `/api/categories/${id}`,

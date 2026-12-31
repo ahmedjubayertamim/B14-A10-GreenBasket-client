@@ -16,6 +16,7 @@ import type {
   OrderView,
   Product,
   ProductAvailability,
+  ProductImage,
   ProductUnit,
   Store,
   StoreAddress,
@@ -126,6 +127,7 @@ export interface CreateStorePayload {
   phone: string;
   address: StoreAddress;
   logo?: string;
+  coverImageUrl?: string;
 }
 
 export interface UpdateStorePayload {
@@ -136,6 +138,7 @@ export interface UpdateStorePayload {
   phone?: string;
   address?: StoreAddress;
   logo?: string;
+  coverImageUrl?: string;
   status?: StoreStatus;
 }
 
@@ -438,6 +441,8 @@ export interface CategoryPayload {
   name: string;
   slug: string;
   description?: string;
+  imageUrl?: string;
+  bannerUrl?: string;
   status?: CategoryStatus;
 }
 
@@ -531,6 +536,7 @@ export interface ProductPayload {
   brand?: string;
   categoryId: string;
   unit: ProductUnit;
+  images?: ProductImage[];
   status?: "active" | "inactive" | "archived";
   tags?: string[];
 }

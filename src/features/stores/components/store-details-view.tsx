@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Package, SearchX, Store as StoreIcon } from "lucide-react";
 
@@ -36,7 +37,19 @@ function StoreDetailsContent({ store }: { store: PublicStore }) {
         <span>All stores</span>
       </Link>
 
-      <Card>
+      <Card className="overflow-hidden">
+        {store.coverImageUrl ? (
+          <div className="relative aspect-[3/1] w-full overflow-hidden border-b border-border bg-muted">
+            <Image
+              src={store.coverImageUrl}
+              alt={`${store.name} cover banner`}
+              fill
+              unoptimized
+              sizes="(max-width: 896px) 100vw, 896px"
+              className="object-cover"
+            />
+          </div>
+        ) : null}
         <CardHeader className="space-y-5 p-6 sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <StoreLogo
