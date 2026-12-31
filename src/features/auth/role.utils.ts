@@ -28,7 +28,7 @@ export function getDefaultRouteForRole(role: UserRole): string {
     case "store_manager":
       return "/manager";
     case "customer":
-      return "/account";
+      return "/";
   }
 }
 

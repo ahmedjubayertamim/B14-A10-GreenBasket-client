@@ -21,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePublicCategories } from "@/hooks/use-categories";
 import { useSession } from "@/lib/auth/auth-client";
 import { getDefaultRouteForRole, normalizeSessionUser } from "@/features/auth";
+import { AllProductsSection } from "@/features/products/components/all-products-section";
 
 const HIGHLIGHTS = [
   {
@@ -48,11 +49,48 @@ export default function HomePage() {
   const user = normalizeSessionUser(session?.user);
   const { data, isLoading, isError } = usePublicCategories({ limit: 8 });
   const categories = data?.data ?? [];
+  const isCustomer = user?.role === "customer";
 
   return (
     <div className="flex flex-col">
-      {/* Hero section */}
-      <section className="border-b border-border bg-primary-soft/60">
+      {/* When a customer logs in, show all products right at the start */}
+      {isCustomer ? (
+        <>
+          <section className="border-b border-border bg-primary-soft/50">
+            <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+              <div className="space-y-1">
+                <p className="text-xs font-medium uppercase tracking-wider text-primary">
+                  Welcome back, {user.name}
+                </p>
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                  Explore all available products
+                </h1>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/stores"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  Browse stores
+                </Link>
+                <Link
+                  href="/account"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  My account
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          <AllProductsSection
+            title="All Products"
+            description="Every active product across our marketplace with store availability shown underneath."
+          />
+        </>
+      ) : (
+        /* Guest / Admin / Manager Hero section */
+        <section className="border-b border-border bg-primary-soft/60">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:items-center lg:px-8">
           <div className="space-y-6 lg:col-span-7">
             <Badge variant="soft">Fresh Grocery Marketplace</Badge>
@@ -124,6 +162,15 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
+
+      {/* For guests / non-customers, also show all products below the hero */}
+      {!isCustomer ? (
+        <AllProductsSection
+          title="All Products"
+          description="Every active product across our marketplace with store availability shown underneath."
+        />
+      ) : null}
 
       {/* Live categories preview from backend GET /api/categories */}
       <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">

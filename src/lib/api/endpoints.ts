@@ -47,6 +47,7 @@ export const API_ENDPOINTS = {
     updateStatus: (id: string) => `/api/store-managers/${id}/status`,
   },
   products: {
+    publicList: "/api/products/public",
     list: "/api/products",
     byId: (id: string) => `/api/products/${id}`,
     archive: (id: string) => `/api/products/${id}/archive`,

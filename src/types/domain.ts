@@ -83,6 +83,36 @@ export interface Product {
   updatedAt: string;
 }
 
+export interface PublicProductStoreAvailability {
+  storeId: string;
+  storeName: string;
+  storeSlug: string;
+  sellingPrice: string;
+  availability: "available";
+}
+
+export interface PublicGlobalProduct {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  brand?: string;
+  categoryId: string;
+  category?: PublicCategorySummary;
+  unit: ProductUnit;
+  unitPrice?: string;
+  images: ProductImage[];
+  tags: string[];
+  totalActiveStores: number;
+  availableStoreCount: number;
+  availableInAllStores: boolean;
+  availableStores: PublicProductStoreAvailability[];
+  minPrice: string | null;
+  maxPrice: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /**
  * Customer-facing store record returned by GET /api/stores/public.
  * Excludes internal contact fields (email, phone).

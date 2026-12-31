@@ -62,6 +62,8 @@ export const queryKeys = {
   },
   products: {
     all: ["products"] as const,
+    publicList: (params?: Record<string, unknown>) =>
+      ["products", "public", params ?? {}] as const,
     adminList: (params?: Record<string, unknown>) =>
       ["products", "admin", params ?? {}] as const,
     adminDetail: (id: string) => ["products", "admin", id] as const,
