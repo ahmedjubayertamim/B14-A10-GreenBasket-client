@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertTriangle,
   ArrowRight,
+  Package,
   Plus,
   Search,
   Store as StoreIcon,
@@ -38,8 +39,13 @@ import {
 } from "@/features/admin/admin.schema";
 import { formatStoreAddress } from "@/features/stores/components/store-address";
 import { StoreLogo } from "@/features/stores/components/store-logo";
-import { useAdminStores, useCreateStore } from "@/hooks/use-admin";
-import type { StoreStatus } from "@/types/domain";
+import {
+  useAdminProducts,
+  useAdminStores,
+  useAssignProductToAllStores,
+  useCreateStore,
+} from "@/hooks/use-admin";
+import type { ProductAvailability, StoreStatus } from "@/types/domain";
 
 const PAGE_SIZE = 10;
 
@@ -61,6 +67,15 @@ export function AdminStoresView() {
   const [searchInput, setSearchInput] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [showCreate, setShowCreate] = useState(false);
+  const [showBulkAssign, setShowBulkAssign] = useState(false);
+  const [bulkProductId, setBulkProductId] = useState("");
+  const [bulkPrice, setBulkPrice] = useState("");
+  const [bulkCostPrice, setBulkCostPrice] = useState("");
+  const [bulkStock, setBulkStock] = useState("50");
+  const [bulkThreshold, setBulkThreshold] = useState("5");
+  const [bulkAvailability, setBulkAvailability] =
+    useState<ProductAvailability>("available");
+  const [bulkFeatured, setBulkFeatured] = useState(false);
 
   const storesQuery = useAdminStores({
     page,
@@ -69,7 +84,17 @@ export function AdminStoresView() {
     search: appliedSearch || undefined,
   });
 
+  const activeProductsQuery = useAdminProducts(
+    { page: 1, limit: 100, status: "active" },
+    showBulkAssign
+  );
+  const activeStoresCountQuery = useAdminStores(
+    { page: 1, limit: 1, status: "active" },
+    true
+  );
+
   const createStore = useCreateStore();
+  const assignAllStores = useAssignProductToAllStores();
 
   const form = useForm<StoreFormValues>({
     resolver: zodResolver(storeFormSchema),
@@ -141,6 +166,68 @@ export function AdminStoresView() {
   const pagination = storesQuery.data?.pagination;
   const totalCount = pagination?.total ?? 0;
   const totalPages = pagination?.totalPages ?? 1;
+  const activeProducts = activeProductsQuery.data?.data ?? [];
+  const activeStoreTotal = activeStoresCountQuery.data?.pagination?.total ?? 0;
+
+  const handleBulkProductChange = (productId: string) => {
+    setBulkProductId(productId);
+    const selected = activeProducts.find((item) => item._id === productId);
+    if (selected?.unitPrice) {
+      setBulkPrice(selected.unitPrice);
+    }
+  };
+
+  const handleBulkAssignSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!bulkProductId) {
+      toast.error("Please select a product.");
+      return;
+    }
+    if (!bulkPrice.trim() || !/^\d+(?:\.\d{1,2})?$/.test(bulkPrice.trim())) {
+      toast.error("Enter a valid selling price (e.g. 120 or 120.50).");
+      return;
+    }
+    if (!bulkStock.trim() || !/^\d+(?:\.\d{1,3})?$/.test(bulkStock.trim())) {
+      toast.error("Enter a valid stock quantity.");
+      return;
+    }
+
+    const selected = activeProducts.find((item) => item._id === bulkProductId);
+    assignAllStores.mutate(
+      {
+        productId: bulkProductId,
+        sellingPrice: bulkPrice.trim(),
+        ...(bulkCostPrice.trim() ? { costPrice: bulkCostPrice.trim() } : {}),
+        stockQuantity: bulkStock.trim(),
+        ...(bulkThreshold.trim() ? { lowStockThreshold: bulkThreshold.trim() } : {}),
+        availability: bulkAvailability,
+        isFeatured: bulkFeatured,
+      },
+      {
+        onSuccess: (res) => {
+          toast.success(
+            res.message ||
+              `Added "${selected?.name ?? "Product"}" to all active stores.`
+          );
+          setBulkProductId("");
+          setBulkPrice("");
+          setBulkCostPrice("");
+          setBulkStock("50");
+          setBulkThreshold("5");
+          setBulkAvailability("available");
+          setBulkFeatured(false);
+          setShowBulkAssign(false);
+        },
+        onError: (err) => {
+          toast.error(
+            err instanceof Error
+              ? err.message
+              : "Failed to add product to all stores."
+          );
+        },
+      }
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -153,26 +240,196 @@ export function AdminStoresView() {
           </Badge>
         }
         actions={
-          <Button
-            type="button"
-            size="sm"
-            variant={showCreate ? "outline" : "default"}
-            onClick={() => setShowCreate((prev) => !prev)}
-          >
-            {showCreate ? (
-              <>
-                <X className="h-4 w-4" aria-hidden="true" />
-                Cancel
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Create store
-              </>
-            )}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={showBulkAssign ? "secondary" : "outline"}
+              onClick={() => {
+                setShowBulkAssign((prev) => !prev);
+                setShowCreate(false);
+              }}
+            >
+              {showBulkAssign ? (
+                <>
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Close
+                </>
+              ) : (
+                <>
+                  <Package className="h-4 w-4" aria-hidden="true" />
+                  Add Product to All Stores
+                </>
+              )}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={showCreate ? "outline" : "default"}
+              onClick={() => {
+                setShowCreate((prev) => !prev);
+                setShowBulkAssign(false);
+              }}
+            >
+              {showCreate ? (
+                <>
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Cancel
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Create store
+                </>
+              )}
+            </Button>
+          </div>
         }
       />
+
+      {showBulkAssign && (
+        <Card>
+          <CardHeader className="border-b border-border px-5 py-4">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Package className="h-4 w-4 text-primary" aria-hidden="true" />
+              Add Product to All Active Stores
+            </CardTitle>
+            <CardDescription>
+              Assign one global product to all {activeStoreTotal} active stores
+              in a single click. Stores that already have this product are
+              automatically skipped.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-5">
+            {activeProductsQuery.isPending ? (
+              <Skeleton className="h-24 w-full" />
+            ) : activeProducts.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No active global products found. Create a product first under
+                Products.
+              </p>
+            ) : (
+              <form
+                onSubmit={handleBulkAssignSubmit}
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+                  <Label htmlFor="bulk-assign-product">Select Product</Label>
+                  <Select
+                    id="bulk-assign-product"
+                    value={bulkProductId}
+                    onChange={(e) => handleBulkProductChange(e.target.value)}
+                  >
+                    <option value="">Choose an active product...</option>
+                    {activeProducts.map((product) => (
+                      <option key={product._id} value={product._id}>
+                        {product.name} ({product.sku})
+                        {product.unitPrice ? ` — ৳${product.unitPrice}` : ""}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="bulk-assign-price">Selling Price</Label>
+                  <Input
+                    id="bulk-assign-price"
+                    inputMode="decimal"
+                    placeholder="120.00"
+                    value={bulkPrice}
+                    onChange={(e) => setBulkPrice(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="bulk-assign-cost">
+                    Cost Price (optional)
+                  </Label>
+                  <Input
+                    id="bulk-assign-cost"
+                    inputMode="decimal"
+                    placeholder="95.00"
+                    value={bulkCostPrice}
+                    onChange={(e) => setBulkCostPrice(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="bulk-assign-stock">Stock Quantity</Label>
+                  <Input
+                    id="bulk-assign-stock"
+                    inputMode="decimal"
+                    placeholder="50"
+                    value={bulkStock}
+                    onChange={(e) => setBulkStock(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="bulk-assign-threshold">
+                    Low Stock Threshold
+                  </Label>
+                  <Input
+                    id="bulk-assign-threshold"
+                    inputMode="decimal"
+                    placeholder="5"
+                    value={bulkThreshold}
+                    onChange={(e) => setBulkThreshold(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="bulk-assign-availability">Availability</Label>
+                  <Select
+                    id="bulk-assign-availability"
+                    value={bulkAvailability}
+                    onChange={(e) =>
+                      setBulkAvailability(e.target.value as ProductAvailability)
+                    }
+                  >
+                    <option value="available">Available</option>
+                    <option value="out_of_stock">Out of stock</option>
+                    <option value="unavailable">Unavailable</option>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2 pt-6">
+                  <input
+                    id="bulk-assign-featured"
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-border"
+                    checked={bulkFeatured}
+                    onChange={(e) => setBulkFeatured(e.target.checked)}
+                  />
+                  <Label htmlFor="bulk-assign-featured">
+                    Featured in stores
+                  </Label>
+                </div>
+
+                <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3">
+                  <Button
+                    type="submit"
+                    disabled={
+                      assignAllStores.isPending || activeStoreTotal === 0
+                    }
+                  >
+                    {assignAllStores.isPending
+                      ? "Adding to all stores..."
+                      : `Add to All Stores (${activeStoreTotal})`}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowBulkAssign(false)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {showCreate && (
         <Card>
