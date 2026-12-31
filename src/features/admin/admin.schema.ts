@@ -214,6 +214,19 @@ export const productFormSchema = z.object({
     .toLowerCase()
     .regex(OBJECT_ID_REGEX, "Select a valid category"),
   unit: z.enum(PRODUCT_UNIT_OPTIONS),
+  unitPrice: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || DECIMAL_PATTERN.test(v),
+      "Must be a non-negative decimal"
+    )
+    .refine((v) => {
+      if (v === "") return true;
+      const [, f] = v.split(".");
+      return f === undefined || f.length <= 2;
+    }, "At most 2 decimal places")
+    .optional(),
   status: z.enum(["active", "inactive", "archived"]),
 });
 

@@ -75,6 +75,7 @@ export interface Product {
   brand?: string;
   categoryId: string;
   unit: ProductUnit;
+  unitPrice?: string;
   images: ProductImage[];
   tags: string[];
   status: "active" | "inactive" | "archived";

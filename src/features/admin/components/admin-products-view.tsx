@@ -43,6 +43,7 @@ import {
   useAdminProducts,
   useCreateProduct,
 } from "@/hooks/use-admin";
+import { formatCurrency } from "@/lib/format";
 import type {
   Product,
   ProductImage,
@@ -117,6 +118,7 @@ export function AdminProductsView() {
       description: "",
       categoryId: "",
       unit: "piece",
+      unitPrice: "",
       status: "active",
     },
   });
@@ -156,6 +158,7 @@ export function AdminProductsView() {
         ...(values.description ? { description: values.description } : {}),
         categoryId: values.categoryId,
         unit: values.unit,
+        ...(values.unitPrice ? { unitPrice: values.unitPrice } : {}),
         ...(images.length > 0 ? { images } : {}),
         status: values.status,
       },
@@ -308,6 +311,21 @@ export function AdminProductsView() {
                     </option>
                   ))}
                 </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-unit-price">Unit Price (optional)</Label>
+                <Input
+                  id="prod-unit-price"
+                  inputMode="decimal"
+                  placeholder="120.00"
+                  {...form.register("unitPrice")}
+                />
+                {form.formState.errors.unitPrice && (
+                  <p className="text-xs text-destructive">
+                    {form.formState.errors.unitPrice.message}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -558,6 +576,11 @@ export function AdminProductsView() {
                           product.categoryId}
                       </span>
                       <span className="capitalize">Unit: {product.unit}</span>
+                      {product.unitPrice && (
+                        <span className="font-medium text-foreground tabular-nums">
+                          {formatCurrency(product.unitPrice)} / {product.unit}
+                        </span>
+                      )}
                       {product.brand && <span>Brand: {product.brand}</span>}
                     </p>
                   </div>

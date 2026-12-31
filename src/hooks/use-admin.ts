@@ -536,6 +536,7 @@ export interface ProductPayload {
   brand?: string;
   categoryId: string;
   unit: ProductUnit;
+  unitPrice?: string;
   images?: ProductImage[];
   status?: "active" | "inactive" | "archived";
   tags?: string[];
