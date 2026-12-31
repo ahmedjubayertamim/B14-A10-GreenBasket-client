@@ -1,4 +1,4 @@
-﻿export type UserRole = "admin" | "store_manager" | "customer";
+export type UserRole = "admin" | "store_manager" | "customer";
 
 export type ManagerApprovalStatus = "pending" | "approved" | "rejected";
 
@@ -265,6 +265,43 @@ export type PaymentStatus =
   | "paid"
   | "failed"
   | "refunded";
+
+export type PaymentRecordStatus =
+  | "pending"
+  | "paid"
+  | "failed"
+  | "cancelled"
+  | "refunded";
+
+export interface PaymentView {
+  id: string;
+  transactionId: string;
+  orderId: string;
+  orderNumber: string;
+  customerId: string;
+  amount: string;
+  currency: string;
+  paymentMethod: "sslcommerz";
+  status: PaymentRecordStatus;
+  gatewayResponseRef: string | null;
+  cardType: string | null;
+  failureReason: string | null;
+  validatedAt: string | null;
+  paidAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InitializePaymentResult {
+  transactionId: string;
+  orderId: string;
+  orderNumber: string;
+  amount: string;
+  currency: string;
+  paymentMethod: "sslcommerz";
+  status: PaymentRecordStatus;
+  gatewayUrl: string;
+}
 
 export type InventoryStatus =
   | "not_reserved"

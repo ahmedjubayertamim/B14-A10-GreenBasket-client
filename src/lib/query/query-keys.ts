@@ -72,4 +72,8 @@ export const queryKeys = {
       ["storeProducts", "list", params ?? {}] as const,
     detail: (id: string) => ["storeProducts", "detail", id] as const,
   },
+  payments: {
+    all: ["payments"] as const,
+    byOrderId: (orderId: string) => ["payments", "order", orderId] as const,
+  },
 } as const;

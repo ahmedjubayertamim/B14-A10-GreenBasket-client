@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Centralized backend REST API endpoint paths.
  * Keep in sync with `server/src/app.ts` and module route files.
  */
@@ -89,6 +89,10 @@ export const API_ENDPOINTS = {
     adminStoreStatus: (id: string, storeId: string) =>
       `/api/orders/${id}/stores/${storeId}/status`,
     adminCancel: (id: string) => `/api/orders/${id}/cancel`,
+  },
+  payments: {
+    initSslCommerz: "/api/payments/sslcommerz/init",
+    byOrderId: (orderId: string) => `/api/payments/orders/${orderId}`,
   },
 } as const;
 

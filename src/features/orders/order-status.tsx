@@ -1,5 +1,9 @@
 import { Badge, type BadgeProps } from "@/components/ui/badge";
-import type { OrderStatus, StoreOrderStatus } from "@/types/domain";
+import type {
+  OrderStatus,
+  PaymentStatus,
+  StoreOrderStatus,
+} from "@/types/domain";
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "Pending",
@@ -97,6 +101,37 @@ export function StoreOrderStatusBadge({
   return (
     <Badge variant={getStatusBadgeVariant(status)} className={className}>
       {STORE_ORDER_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  unpaid: "Unpaid",
+  pending: "Pending",
+  paid: "Paid",
+  failed: "Failed",
+  refunded: "Refunded",
+};
+
+export function PaymentStatusBadge({
+  status,
+  className,
+}: {
+  status: PaymentStatus;
+  className?: string;
+}) {
+  const variant: StatusBadgeVariant =
+    status === "paid"
+      ? "soft"
+      : status === "failed"
+        ? "destructive"
+        : status === "pending"
+          ? "warning"
+          : "secondary";
+
+  return (
+    <Badge variant={variant} className={className}>
+      {PAYMENT_STATUS_LABELS[status]}
     </Badge>
   );
 }
