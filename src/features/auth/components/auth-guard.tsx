@@ -131,5 +131,49 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
     );
   }
 
+  if (
+    allowedRoles?.includes("store_manager") &&
+    user?.role === "store_manager" &&
+    (user.approvalStatus === "pending" ||
+      user.approvalStatus === "rejected" ||
+      !user.storeId)
+  ) {
+    const title =
+      user.approvalStatus === "rejected"
+        ? "Application not approved"
+        : user.approvalStatus === "pending"
+          ? "Pending Admin approval"
+          : "Store assignment required";
+    const description =
+      user.approvalStatus === "rejected"
+        ? "Your Store Manager application was not approved. Please contact the platform administrator."
+        : user.approvalStatus === "pending"
+          ? "Your Store Manager account has been created and is waiting for an Admin to approve your account and assign a store."
+          : "Your Store Manager account is approved, but no store is currently assigned. Please wait for an Admin to assign your store.";
+
+    return (
+      <div className="mx-auto flex w-full max-w-md items-center justify-center px-4 py-16">
+        <Card className="w-full">
+          <CardHeader className="items-center text-center">
+            <span className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-warning-soft text-warning">
+              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </CardHeader>
+          <CardContent className="text-center text-xs text-muted-foreground">
+            {user.email}
+          </CardContent>
+          <CardFooter className="flex flex-wrap justify-center gap-3">
+            <LogoutButton redirectTo="/login" />
+            <Link href="/" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              Return home
+            </Link>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
   return <>{children}</>;
 }

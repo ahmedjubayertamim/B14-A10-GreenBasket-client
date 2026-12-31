@@ -61,6 +61,12 @@ export function normalizeSessionUser(rawUser: unknown): SessionUser | null {
       typeof candidate.storeId === "string" && candidate.storeId.length > 0
         ? candidate.storeId
         : null,
+    approvalStatus:
+      candidate.approvalStatus === "pending" ||
+      candidate.approvalStatus === "approved" ||
+      candidate.approvalStatus === "rejected"
+        ? candidate.approvalStatus
+        : null,
     banned: candidate.banned === true,
     banReason:
       typeof candidate.banReason === "string" ? candidate.banReason : null,

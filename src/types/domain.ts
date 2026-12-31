@@ -1,4 +1,6 @@
-export type UserRole = "admin" | "store_manager" | "customer";
+﻿export type UserRole = "admin" | "store_manager" | "customer";
+
+export type ManagerApprovalStatus = "pending" | "approved" | "rejected";
 
 export interface SessionUser {
   id: string;
@@ -6,6 +8,7 @@ export interface SessionUser {
   email: string;
   role: UserRole;
   storeId?: string | null;
+  approvalStatus?: ManagerApprovalStatus | null;
   banned?: boolean | null;
   banReason?: string | null;
   banExpires?: string | null;
@@ -346,6 +349,7 @@ export interface StoreManagerProfile {
   email: string;
   role: "store_manager";
   storeId: string | null;
+  approvalStatus?: ManagerApprovalStatus;
   status: ManagerStatus;
   createdAt: string;
   updatedAt: string;
@@ -405,3 +409,4 @@ export interface StoreOrderView {
   createdAt: string;
   updatedAt: string;
 }
+

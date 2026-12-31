@@ -34,6 +34,7 @@ import {
   useAdminStores,
   useDeleteManager,
   useReassignManager,
+  useUpdateManagerApproval,
   useUpdateManagerStatus,
 } from "@/hooks/use-admin";
 import { formatDateTime } from "@/lib/format";
@@ -54,6 +55,7 @@ export function AdminManagerDetailView({
   });
 
   const reassignManager = useReassignManager();
+  const updateApproval = useUpdateManagerApproval();
   const updateStatus = useUpdateManagerStatus();
   const deleteManager = useDeleteManager();
 
@@ -209,24 +211,89 @@ export function AdminManagerDetailView({
           title={manager.name}
           description={`${manager.email} • Updated ${formatDateTime(manager.updatedAt)}`}
           badge={
-            <Badge
-              variant={manager.status === "active" ? "soft" : "destructive"}
-              className="capitalize"
-            >
-              {manager.status}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant={
+                  (manager.approvalStatus ?? "approved") === "approved"
+                    ? "soft"
+                    : (manager.approvalStatus ?? "approved") === "rejected"
+                      ? "destructive"
+                      : "outline"
+                }
+                className="capitalize"
+              >
+                {manager.approvalStatus ?? "approved"}
+              </Badge>
+              <Badge
+                variant={manager.status === "active" ? "soft" : "destructive"}
+                className="capitalize"
+              >
+                {manager.status}
+              </Badge>
+            </div>
           }
           actions={
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              disabled={deleteManager.isPending}
-              onClick={handleDelete}
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Delete manager
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {(manager.approvalStatus ?? "approved") !== "approved" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={updateApproval.isPending}
+                  onClick={() =>
+                    updateApproval.mutate(
+                      { id: manager.id, approvalStatus: "approved" },
+                      {
+                        onSuccess: () =>
+                          toast.success("Store manager approved."),
+                        onError: (err) =>
+                          toast.error(
+                            err instanceof Error
+                              ? err.message
+                              : "Failed to approve manager."
+                          ),
+                      }
+                    )
+                  }
+                >
+                  Approve
+                </Button>
+              )}
+              {(manager.approvalStatus ?? "approved") === "pending" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={updateApproval.isPending}
+                  onClick={() =>
+                    updateApproval.mutate(
+                      { id: manager.id, approvalStatus: "rejected" },
+                      {
+                        onSuccess: () =>
+                          toast.success("Store manager application rejected."),
+                        onError: (err) =>
+                          toast.error(
+                            err instanceof Error
+                              ? err.message
+                              : "Failed to reject manager."
+                          ),
+                      }
+                    )
+                  }
+                >
+                  Reject
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={deleteManager.isPending}
+                onClick={handleDelete}
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Delete manager
+              </Button>
+            </div>
           }
         />
       </div>

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Centralized backend REST API endpoint paths.
  * Keep in sync with `server/src/app.ts` and module route files.
  */
@@ -35,10 +35,12 @@ export const API_ENDPOINTS = {
       `/api/stores/${storeId}/products/${productId}`,
   },
   storeManagers: {
+    register: "/api/store-managers/register",
     list: "/api/store-managers",
     me: "/api/store-managers/me",
     byId: (id: string) => `/api/store-managers/${id}`,
-    reassignStore: (id: string) => `/api/store-managers/${id}/store`,
+    reassignStore: (id: string) => `/api/store-managers/${id}/store`, 
+    updateApproval: (id: string) => `/api/store-managers/${id}/approval`,
     updateStatus: (id: string) => `/api/store-managers/${id}/status`,
   },
   products: {
@@ -86,3 +88,5 @@ export const API_ENDPOINTS = {
     adminCancel: (id: string) => `/api/orders/${id}/cancel`,
   },
 } as const;
+
+

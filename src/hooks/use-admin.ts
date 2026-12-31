@@ -293,6 +293,32 @@ export function useReassignManager() {
   });
 }
 
+export function useUpdateManagerApproval() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      approvalStatus,
+    }: {
+      id: string;
+      approvalStatus: "approved" | "rejected";
+    }) =>
+      apiClient.patch<ApiSuccessResponse<StoreManagerProfile>>(
+        API_ENDPOINTS.storeManagers.updateApproval(id),
+        { approvalStatus }
+      ),
+    onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.storeManager.all,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.storeManager.adminDetail(variables.id),
+      });
+    },
+  });
+}
+
 export function useUpdateManagerStatus() {
   const queryClient = useQueryClient();
 

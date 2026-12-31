@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { apiClient } from "@/lib/api/client";
+import { API_ENDPOINTS } from "@/lib/api/endpoints";
 import { signUp } from "@/lib/auth/auth-client";
 import { registerSchema, type RegisterFormValues } from "../auth.schema";
 import {
@@ -32,14 +34,18 @@ export function RegisterForm() {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [managerSubmitted, setManagerSubmitted] = useState(false);
 
   const {
     register,
+    control,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
+      accountType: "customer",
       name: "",
       email: "",
       password: "",
@@ -47,10 +53,24 @@ export function RegisterForm() {
     },
   });
 
+  const accountType = useWatch({ control, name: "accountType" });
+
   const onSubmit = async (values: RegisterFormValues) => {
     setFormError(null);
 
     try {
+      if (values.accountType === "store_manager") {
+        await apiClient.post(API_ENDPOINTS.storeManagers.register, {
+          name: values.name,
+          email: values.email,
+          password: values.password,
+        });
+
+        setManagerSubmitted(true);
+        toast.success("Store Manager application submitted for approval.");
+        return;
+      }
+
       // Role is never sent from the client; backend enforces defaultRole: "customer".
       const result = await signUp.email({
         name: values.name,
@@ -84,6 +104,39 @@ export function RegisterForm() {
     }
   };
 
+  if (managerSubmitted) {
+    return (
+      <Card className="w-full max-w-md border-border shadow-sm">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-2xl">Pending Admin approval</CardTitle>
+          <CardDescription>
+            Your Store Manager account has been registered.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-3 text-sm text-foreground"
+          >
+            <CheckCircle2
+              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <span>
+              An administrator must approve your account and assign a store
+              before you can access the Store Manager dashboard.
+            </span>
+          </div>
+        </CardContent>
+        <CardFooter>
+          <Link href="/login" className={buttonVariants({ className: "w-full" })}>
+            Go to sign in
+          </Link>
+        </CardFooter>
+      </Card>
+    );
+  }
+
   return (
     <Card className="w-full max-w-md border-border shadow-sm">
       <CardHeader className="space-y-1">
@@ -104,6 +157,45 @@ export function RegisterForm() {
               <span>{formError}</span>
             </div>
           )}
+
+          <div className="space-y-2">
+            <Label>Account type</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={isSubmitting}
+                aria-pressed={accountType === "customer"}
+                onClick={() => setValue("accountType", "customer")}
+                className={`rounded-md border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  accountType === "customer"
+                    ? "border-primary bg-primary/10 font-medium text-primary"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Normal User
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                aria-pressed={accountType === "store_manager"}
+                onClick={() => setValue("accountType", "store_manager")}
+                className={`rounded-md border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  accountType === "store_manager"
+                    ? "border-primary bg-primary/10 font-medium text-primary"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Store Manager
+              </button>
+            </div>
+            {accountType === "store_manager" && (
+              <p className="text-xs text-muted-foreground">
+                Store Manager accounts start as pending and require Admin
+                approval and store assignment before dashboard access is
+                granted.
+              </p>
+            )}
+          </div>
 
           <div className="space-y-2">
             <Label htmlFor="register-name">Full name</Label>
@@ -203,22 +295,26 @@ export function RegisterForm() {
             </span>
           </Button>
 
-          <div className="relative w-full">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">
-                Or continue with
-              </span>
-            </div>
-          </div>
+          {accountType === "customer" && (
+            <>
+              <div className="relative w-full">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">
+                    Or continue with
+                  </span>
+                </div>
+              </div>
 
-          <GoogleAuthButton
-            label="Continue with Google"
-            disabled={isSubmitting}
-            onError={setFormError}
-          />
+              <GoogleAuthButton
+                label="Continue with Google"
+                disabled={isSubmitting}
+                onError={setFormError}
+              />
+            </>
+          )}
 
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}

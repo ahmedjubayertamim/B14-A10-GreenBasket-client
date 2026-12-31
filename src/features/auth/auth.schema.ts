@@ -14,6 +14,7 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
+    accountType: z.enum(["customer", "store_manager"]),
     name: z
       .string()
       .trim()
